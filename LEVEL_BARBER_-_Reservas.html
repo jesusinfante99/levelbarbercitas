@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LEVEL BARBER | Reserva tu cita</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Google Fonts: Inter y Oswald para los títulos -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome para íconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        neon: {
+                            300: '#86efac',
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            glow: '#39ff14',
+                            600: '#16a34a',
+                        },
+                        dark: {
+                            950: '#050505',
+                            900: '#0a0a0a',
+                            800: '#141414',
+                            700: '#242424',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Oswald', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos personalizados para selecciones y scrollbar */
+        body {
+            background-color: #050505;
+            color: #f3f4f6;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Efecto glow verde neón para el logo y detalles */
+        .neon-text-glow {
+            text-shadow: 0 0 12px rgba(57, 255, 20, 0.45);
+        }
+        .neon-box-glow {
+            box-shadow: 0 0 20px rgba(34, 197, 94, 0.18);
+        }
+
+        /* Animación suave para el botón flotante */
+        @keyframes pulse-subtle {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .whatsapp-float {
+            animation: pulse-subtle 3s infinite;
+        }
+
+        /* Estilo para input date en navegadores oscuros */
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(0.8) sepia(1) saturate(4) hue-rotate(85deg);
+            cursor: pointer;
+        }
+
+        /* Estado seleccionado para tarjetas de servicio y barbero */
+        .service-card.selected,
+        .barber-card.selected {
+            border-color: #39ff14;
+            background-color: rgba(34, 197, 94, 0.08);
+            box-shadow: 0 0 16px rgba(57, 255, 20, 0.18);
+        }
+        .service-card.selected .check-indicator,
+        .barber-card.selected .check-indicator {
+            background-color: #39ff14;
+            border-color: #39ff14;
+            color: #050505;
+            box-shadow: 0 0 10px rgba(57, 255, 20, 0.5);
+        }
+
+        /* Estado seleccionado para botones de hora */
+        .time-slot.selected {
+            background-color: #22c55e;
+            color: #050505;
+            border-color: #39ff14;
+            font-weight: 700;
+            box-shadow: 0 0 12px rgba(57, 255, 20, 0.45);
+        }
+
+        /* Scrollbar sutil */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #242424;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #22c55e;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-neon-500 selection:text-dark-950">
+
+    <!-- Contenedor Principal -->
+    <main class="w-full max-w-2xl mx-auto px-4 py-8 sm:py-12 pb-28">
+        
+        <!-- Encabezado / Branding con Logo Oficial SVG -->
+        <header class="text-center mb-10">
+            <!-- Logo SVG fiel a LEVEL BARBER (Navaja blanca con hoja verde neón brillante) -->
+            <div class="flex justify-center mb-2">
+                <svg class="w-44 h-24 sm:w-52 sm:h-28 overflow-visible" viewBox="0 0 260 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo LEVEL BARBER">
+                    <defs>
+                        <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
+                            <feGaussianBlur stdDeviation="4" result="blur1" />
+                            <feGaussianBlur stdDeviation="8" result="blur2" />
+                            <feMerge>
+                                <feMergeNode in="blur2" />
+                                <feMergeNode in="blur1" />
+                                <feMergeNode in="SourceGraphic" />
+                            </feMerge>
+                        </filter>
+                    </defs>
+                    <!-- Hoja de la navaja en verde neón brillante -->
+                    <g filter="url(#neonGlow)">
+                        <path d="M52 24 C78 20, 118 22, 146 31 L142 54 C112 52, 74 47, 48 40 C46 34, 48 28, 52 24 Z" fill="rgba(57,255,20,0.18)" stroke="#39ff14" stroke-width="4" stroke-linejoin="round"/>
+                        <path d="M56 32 C82 30, 114 33, 138 40" stroke="#86efac" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
+                    </g>
+                    <!-- Soporte y brazo de la navaja en blanco -->
+                    <path d="M144 36 C158 40, 168 47, 177 50" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
+                    <path d="M40 76 C58 67, 118 60, 178 48 C184 47, 189 52, 186 58 C183 64, 174 68, 164 72 C122 86, 74 92, 44 88 C36 87, 34 80, 40 76 Z" fill="#050505" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="round"/>
+                    <!-- Espiga final de la navaja -->
+                    <path d="M185 52 C198 56, 206 52, 212 46" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
+                    <!-- Tornillo / Remache -->
+                    <circle cx="177" cy="54" r="2.5" fill="#ffffff"/>
+                    <circle cx="48" cy="82" r="2.5" fill="#ffffff"/>
+                </svg>
+            </div>
+
+            <h1 class="font-display text-4xl sm:text-5xl font-bold tracking-wider text-white uppercase leading-none">
+                LEVEL <span class="text-neon-glow neon-text-glow">BARBER</span>
+            </h1>
+            <p class="text-gray-400 text-sm sm:text-base mt-2 tracking-wide">
+                Estilo, precisión y el mejor corte
+            </p>
+            
+            <!-- Insignia de horario -->
+            <div class="inline-flex items-center gap-2 mt-4 px-4 py-1.5 rounded-full bg-dark-800 border border-neon-500/30 text-xs sm:text-sm text-gray-300 neon-box-glow">
+                <span class="w-2 h-2 rounded-full bg-neon-glow animate-pulse"></span>
+                <i class="fa-regular fa-clock text-neon-glow"></i>
+                <span>Todos los días: <strong class="text-white">9:00 AM - 9:00 PM</strong></span>
+            </div>
+        </header>
+
+        <!-- Formulario de Reserva -->
+        <form id="bookingForm" class="space-y-8" onsubmit="return false;">
+            
+            <!-- PASO 1: Selección de Servicios -->
+            <section class="bg-dark-800/80 border border-dark-700 rounded-2xl p-5 sm:p-6 shadow-xl">
+                <div class="flex items-center gap-3 mb-5">
+                    <span class="flex items-center justify-center w-7 h-7 rounded-full bg-neon-500 text-dark-950 font-bold text-sm shadow-lg shadow-neon-500/30">1</span>
+                    <h2 class="font-display text-xl tracking-wide text-white uppercase">Elige tu servicio</h2>
+                </div>
+
+                <!-- Servicios Principales (Radio excluyentes) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-4">
+                    
+                    <!-- Opción 1: Corte -->
+                    <div id="card-corte" onclick="selectMainService('corte', 'Corte de cabello', 6.50)" class="service-card selected cursor-pointer rounded-xl bg-dark-900 border border-dark-700 p-4 transition-all duration-200 hover:border-neon-500/60 flex items-start justify-between gap-3">
+                        <div>
+                            <h3 class="font-semibold text-white text-base">Corte de cabello</h3>
+                            <p class="text-xs text-gray-400 mt-1">Degradado, clásico o a tu estilo con acabado limpio.</p>
+                            <p class="text-neon-glow font-bold text-lg mt-2">$6.50</p>
+                        </div>
+                        <div class="check-indicator w-6 h-6 rounded-full border-2 border-gray-500 flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                            <i class="fa-solid fa-check text-xs"></i>
+                        </div>
+                    </div>
+
+                    <!-- Opción 2: Corte y barba -->
+                    <div id="card-corte-barba" onclick="selectMainService('corte-barba', 'Corte y barba', 8.00)" class="service-card cursor-pointer rounded-xl bg-dark-900 border border-dark-700 p-4 transition-all duration-200 hover:border-neon-500/60 flex items-start justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h3 class="font-semibold text-white text-base">Corte y barba</h3>
+                                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-neon-500/20 text-neon-glow border border-neon-500/30">Top</span>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1">Servicio completo de corte + perfilado y arreglo de barba.</p>
+                            <p class="text-neon-glow font-bold text-lg mt-2">$8.00</p>
+                        </div>
+                        <div class="check-indicator w-6 h-6 rounded-full border-2 border-gray-500 flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                            <i class="fa-solid fa-check text-xs"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Adicional Opcional (Checkbox) -->
+                <div class="pt-3 border-t border-dark-700/80">
+                    <p class="text-xs font-medium text-gray-400 uppercase tracking-wider mb-3">Adicional opcional</p>
+                    <div id="card-diseno" onclick="toggleExtra()" class="service-card cursor-pointer rounded-xl bg-dark-900 border border-dark-700 p-4 transition-all duration-200 hover:border-neon-500/60 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-10 h-10 rounded-lg bg-dark-800 border border-dark-700 flex items-center justify-center text-neon-glow shrink-0">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-white text-sm sm:text-base">Diseño en el cabello</h3>
+                                <p class="text-xs text-gray-400">Líneas, grecas o diseño personalizado (aparte del corte).</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0">
+                            <span class="text-neon-glow font-bold text-base">+$3.00</span>
+                            <div class="check-indicator w-6 h-6 rounded-md border-2 border-gray-500 flex items-center justify-center transition-colors">
+                                <i class="fa-solid fa-check text-xs"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Resumen del Total en vivo -->
+                <div class="mt-5 flex items-center justify-between rounded-xl bg-dark-950 border border-neon-500/30 px-4 py-3 neon-box-glow">
+                    <div>
+                        <span class="text-xs text-gray-400 uppercase tracking-wider block">Total estimado</span>
+                        <span id="selectedServicesSummary" class="text-xs text-gray-300">Corte de cabello</span>
+                    </div>
+                    <span id="totalPrice" class="font-display text-2xl sm:text-3xl font-bold text-neon-glow neon-text-glow">$6.50</span>
+                </div>
+            </section>
+
+            <!-- PASO 2: Selección de Barbero -->
+            <section class="bg-dark-800/80 border border-dark-700 rounded-2xl p-5 sm:p-6 shadow-xl">
+                <div class="flex items-center gap-3 mb-5">
+                    <span class="flex items-center justify-center w-7 h-7 rounded-full bg-neon-500 text-dark-950 font-bold text-sm shadow-lg shadow-neon-500/30">2</span>
+                    <h2 class="font-display text-xl tracking-wide text-white uppercase">Elige tu barbero</h2>
+                </div>
+
+                <!-- Tarjeta seleccionable del Barbero Principal -->
+                <div id="card-barbero-principal" onclick="selectBarber('Barbero Principal')" class="barber-card selected cursor-pointer rounded-xl bg-dark-900 border border-dark-700 p-4 transition-all duration-200 hover:border-neon-500/60 flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <!-- Foto de perfil recortada/centrada en rostro y torso -->
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-neon-glow shadow-lg shadow-neon-500/20 shrink-0 bg-dark-800">
+                            <img src="barbero.jpg"
+                                 onerror="this.src='https://placehold.co/200x200/141414/39ff14?text=Barbero'"
+                                 alt="Barbero Principal - LEVEL BARBER"
+                                 class="w-full h-full object-cover object-top scale-125">
+                        </div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h3 class="font-semibold text-white text-base sm:text-lg">Barbero Principal</h3>
+                                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-neon-500/20 text-neon-glow border border-neon-500/30">Dueño</span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-gray-400 mt-1">Especialista en degradados, barba y diseños personalizados.</p>
+                            <p class="text-xs text-neon-400 mt-1.5 flex items-center gap-1.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-neon-glow"></span>
+                                Disponible hoy
+                            </p>
+                        </div>
+                    </div>
+                    <div class="check-indicator w-7 h-7 rounded-full border-2 border-gray-500 flex items-center justify-center shrink-0 transition-colors">
+                        <i class="fa-solid fa-check text-sm"></i>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PASO 3: Fecha y Hora -->
+            <section class="bg-dark-800/80 border border-dark-700 rounded-2xl p-5 sm:p-6 shadow-xl">
+                <div class="flex items-center gap-3 mb-5">
+                    <span class="flex items-center justify-center w-7 h-7 rounded-full bg-neon-500 text-dark-950 font-bold text-sm shadow-lg shadow-neon-500/30">3</span>
+                    <h2 class="font-display text-xl tracking-wide text-white uppercase">Fecha y hora</h2>
+                </div>
+
+                <!-- Selector de Fecha -->
+                <div class="mb-6">
+                    <label for="bookingDate" class="block text-sm font-medium text-gray-300 mb-2">
+                        <i class="fa-regular fa-calendar text-neon-glow mr-1.5"></i> Selecciona el día
+                    </label>
+                    <input type="date" id="bookingDate" required
+                        class="w-full bg-dark-950 border border-dark-700 rounded-xl px-4 py-3 text-white text-sm sm:text-base focus:outline-none focus:border-neon-glow transition-colors">
+                </div>
+
+                <!-- Selector de Hora -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="block text-sm font-medium text-gray-300">
+                            <i class="fa-regular fa-clock text-neon-glow mr-1.5"></i> Horas disponibles
+                        </label>
+                        <span id="selectedTimeBadge" class="text-xs font-semibold text-neon-glow">Ninguna seleccionada</span>
+                    </div>
+                    
+                    <!-- Cuadrícula de botones de hora -->
+                    <div id="timeSlotsGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2.5 max-h-60 overflow-y-auto pr-1">
+                        <!-- Los botones se generan dinámicamente con JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- PASO 4: Datos del Cliente -->
+            <section class="bg-dark-800/80 border border-dark-700 rounded-2xl p-5 sm:p-6 shadow-xl">
+                <div class="flex items-center gap-3 mb-5">
+                    <span class="flex items-center justify-center w-7 h-7 rounded-full bg-neon-500 text-dark-950 font-bold text-sm shadow-lg shadow-neon-500/30">4</span>
+                    <h2 class="font-display text-xl tracking-wide text-white uppercase">Tus datos</h2>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label for="clientName" class="block text-sm font-medium text-gray-300 mb-1.5">
+                            Tu nombre completo <span class="text-neon-glow">*</span>
+                        </label>
+                        <input type="text" id="clientName" placeholder="Ej: Carlos Pérez" required
+                            class="w-full bg-dark-950 border border-dark-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 text-sm sm:text-base focus:outline-none focus:border-neon-glow transition-colors">
+                    </div>
+
+                    <div>
+                        <label for="clientNotes" class="block text-sm font-medium text-gray-300 mb-1.5">
+                            Notas o estilo deseado <span class="text-gray-500 font-normal">(opcional)</span>
+                        </label>
+                        <textarea id="clientNotes" rows="3" placeholder="Ej: Fade medio, navaja, línea en el lado izquierdo..."
+                            class="w-full bg-dark-950 border border-dark-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 text-sm sm:text-base focus:outline-none focus:border-neon-glow transition-colors resize-none"></textarea>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN DE PAGO MÓVIL -->
+            <section class="bg-dark-800/80 border border-neon-500/30 rounded-2xl p-5 sm:p-6 shadow-xl neon-box-glow">
+                <div class="flex items-center justify-between gap-3 mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-neon-500/15 border border-neon-500/40 flex items-center justify-center text-neon-glow">
+                            <i class="fa-solid fa-mobile-screen-button text-lg"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-display text-xl tracking-wide text-white uppercase leading-tight">Pago Móvil</h2>
+                            <p class="text-xs text-gray-400">Datos para adelanto o pago de tu servicio</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="copyPaymentData('all')"
+                        class="text-xs font-semibold bg-neon-500/15 hover:bg-neon-500 text-neon-glow hover:text-dark-950 border border-neon-500/40 px-3 py-2 rounded-lg transition-all flex items-center gap-1.5 shrink-0">
+                        <i class="fa-regular fa-copy"></i>
+                        <span>Copiar todo</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <!-- Banco -->
+                    <div class="bg-dark-950 border border-dark-700 rounded-xl p-3 flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-[11px] text-gray-400 uppercase tracking-wider block">Banco</span>
+                            <span class="text-sm font-semibold text-white">Venezuela (0102)</span>
+                        </div>
+                        <button type="button" onclick="copyPaymentData('0102')" title="Copiar código"
+                            class="w-8 h-8 rounded-lg bg-dark-800 hover:bg-neon-500/20 text-gray-300 hover:text-neon-glow flex items-center justify-center transition-colors shrink-0">
+                            <i class="fa-regular fa-copy text-xs"></i>
+                        </button>
+                    </div>
+
+                    <!-- Teléfono -->
+                    <div class="bg-dark-950 border border-dark-700 rounded-xl p-3 flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-[11px] text-gray-400 uppercase tracking-wider block">Teléfono</span>
+                            <span class="text-sm font-semibold text-white">04220202537</span>
+                        </div>
+                        <button type="button" onclick="copyPaymentData('04220202537')" title="Copiar teléfono"
+                            class="w-8 h-8 rounded-lg bg-dark-800 hover:bg-neon-500/20 text-gray-300 hover:text-neon-glow flex items-center justify-center transition-colors shrink-0">
+                            <i class="fa-regular fa-copy text-xs"></i>
+                        </button>
+                    </div>
+
+                    <!-- Cédula -->
+                    <div class="bg-dark-950 border border-dark-700 rounded-xl p-3 flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-[11px] text-gray-400 uppercase tracking-wider block">Cédula</span>
+                            <span class="text-sm font-semibold text-white">31224192</span>
+                        </div>
+                        <button type="button" onclick="copyPaymentData('31224192')" title="Copiar cédula"
+                            class="w-8 h-8 rounded-lg bg-dark-800 hover:bg-neon-500/20 text-gray-300 hover:text-neon-glow flex items-center justify-center transition-colors shrink-0">
+                            <i class="fa-regular fa-copy text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Notificación flotante de copiado -->
+                <div id="copyFeedback" class="hidden mt-3 text-center text-xs font-medium text-neon-glow bg-neon-500/10 border border-neon-500/30 rounded-lg py-2 px-3">
+                    <i class="fa-solid fa-check mr-1"></i> <span id="copyFeedbackText">Datos copiados al portapapeles</span>
+                </div>
+            </section>
+
+            <!-- Mensaje de error / validación personalizado (sin usar alert) -->
+            <div id="errorMessage" class="hidden rounded-xl bg-red-500/10 border border-red-500/40 text-red-300 px-4 py-3 text-sm flex items-center gap-2.5">
+                <i class="fa-solid fa-circle-exclamation text-red-400"></i>
+                <span id="errorText">Por favor completa todos los campos obligatorios.</span>
+            </div>
+
+            <!-- Botón Principal de Acción -->
+            <button type="button" onclick="sendWhatsAppBooking()"
+                class="w-full bg-gradient-to-r from-neon-500 to-neon-400 hover:from-neon-400 hover:to-neon-glow text-dark-950 font-bold text-base sm:text-lg py-4 px-6 rounded-xl shadow-lg shadow-neon-500/30 flex items-center justify-center gap-3 transition-all duration-200 active:scale-[0.98]">
+                <i class="fa-brands fa-whatsapp text-2xl"></i>
+                <span>Confirmar Cita por WhatsApp</span>
+            </button>
+        </form>
+
+        <!-- Sección Inferior de Información -->
+        <footer class="mt-12 pt-8 border-t border-dark-700/80 text-center space-y-3">
+            <p class="font-display text-lg tracking-wider text-white uppercase">
+                LEVEL <span class="text-neon-glow neon-text-glow">BARBER</span>
+            </p>
+            <p class="text-sm text-gray-400 flex items-center justify-center gap-2">
+                <i class="fa-regular fa-clock text-neon-glow"></i>
+                Lunes a Domingo de 9:00 AM a 9:00 PM
+            </p>
+            <p class="text-xs text-gray-500 pt-2">
+                © 2026 LEVEL BARBER. Todos los derechos reservados.
+            </p>
+        </footer>
+    </main>
+
+    <!-- Botón Flotante de Contacto Directo por WhatsApp -->
+    <a href="https://wa.me/584126454433?text=Hola%20LEVEL%20BARBER%20%F0%9F%92%88%2C%20tengo%20una%20consulta." 
+       target="_blank" rel="noopener noreferrer"
+       aria-label="Contactar por WhatsApp"
+       class="whatsapp-float fixed bottom-5 right-5 z-50 w-14 h-14 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-2xl shadow-black/60 hover:bg-[#20bd5a] transition-colors">
+        <i class="fa-brands fa-whatsapp text-3xl"></i>
+    </a>
+
+    <!-- Lógica JavaScript -->
+    <script>
+        // Número de WhatsApp de la barbería (sin + ni espacios)
+        const WHATSAPP_NUMBER = '584126454433';
+
+        // Estado de la reserva
+        let bookingState = {
+            mainServiceId: 'corte',
+            mainServiceName: 'Corte de cabello',
+            mainServicePrice: 6.50,
+            includeDesign: false,
+            designPrice: 3.00,
+            selectedBarber: 'Barbero Principal',
+            selectedTime: null
+        };
+
+        // Inicialización cuando carga la página
+        document.addEventListener('DOMContentLoaded', () => {
+            initDateInput();
+            generateTimeSlots();
+            updateSummaryUI();
+        });
+
+        // Configurar selector de fecha (por defecto hoy, sin permitir días pasados)
+        function initDateInput() {
+            const dateInput = document.getElementById('bookingDate');
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            const todayStr = `${year}-${month}-${day}`;
+            
+            dateInput.min = todayStr;
+            dateInput.value = todayStr;
+        }
+
+        // Generar los slots de hora desde las 9:00 AM hasta las 8:30 PM (cada 30 min)
+        function generateTimeSlots() {
+            const grid = document.getElementById('timeSlotsGrid');
+            grid.innerHTML = '';
+
+            const startHour = 9;
+            const endHour = 20; // Hasta las 8:30 PM (20:30)
+
+            for (let hour = startHour; hour <= endHour; hour++) {
+                for (let minute of [0, 30]) {
+                    const period = hour >= 12 ? 'PM' : 'AM';
+                    const displayHour = hour > 12 ? hour - 12 : (hour === 0 ? 12 : hour);
+                    const displayMinute = minute === 0 ? '00' : '30';
+                    const formattedTime = `${displayHour}:${displayMinute} ${period}`;
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.textContent = formattedTime;
+                    btn.className = 'time-slot py-2.5 px-2 rounded-lg bg-dark-950 border border-dark-700 text-xs sm:text-sm text-gray-200 hover:border-neon-500/70 transition-all duration-150 focus:outline-none';
+                    
+                    btn.addEventListener('click', () => {
+                        // Quitar selección previa
+                        document.querySelectorAll('.time-slot').forEach(b => b.classList.remove('selected'));
+                        // Marcar actual
+                        btn.classList.add('selected');
+                        bookingState.selectedTime = formattedTime;
+                        document.getElementById('selectedTimeBadge').textContent = formattedTime;
+                        hideError();
+                    });
+
+                    grid.appendChild(btn);
+                }
+            }
+        }
+
+        // Seleccionar servicio principal (mutuamente excluyente)
+        function selectMainService(id, name, price) {
+            bookingState.mainServiceId = id;
+            bookingState.mainServiceName = name;
+            bookingState.mainServicePrice = price;
+
+            // Actualizar estilos visuales
+            document.getElementById('card-corte').classList.toggle('selected', id === 'corte');
+            document.getElementById('card-corte-barba').classList.toggle('selected', id === 'corte-barba');
+
+            updateSummaryUI();
+        }
+
+        // Activar o desactivar el adicional de Diseño
+        function toggleExtra() {
+            bookingState.includeDesign = !bookingState.includeDesign;
+            document.getElementById('card-diseno').classList.toggle('selected', bookingState.includeDesign);
+            updateSummaryUI();
+        }
+
+        // Seleccionar barbero
+        function selectBarber(barberName) {
+            bookingState.selectedBarber = barberName;
+            document.getElementById('card-barbero-principal').classList.add('selected');
+        }
+
+        // Copiar datos de Pago Móvil (compatible con iFrames)
+        function copyPaymentData(type) {
+            let textToCopy = '';
+            let label = '';
+
+            if (type === 'all') {
+                textToCopy = 'Banco de Venezuela (0102)\nTeléfono: 04220202537\nCédula: 31224192';
+                label = 'Todos los datos de Pago Móvil copiados';
+            } else {
+                textToCopy = type;
+                label = `Copiado: ${type}`;
+            }
+
+            const tempInput = document.createElement('textarea');
+            tempInput.value = textToCopy;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            const feedback = document.getElementById('copyFeedback');
+            document.getElementById('copyFeedbackText').textContent = label;
+            feedback.classList.remove('hidden');
+
+            setTimeout(() => {
+                feedback.classList.add('hidden');
+            }, 2500);
+        }
+
+        // Actualizar el resumen y el total estimado en vivo
+        function updateSummaryUI() {
+            let total = bookingState.mainServicePrice;
+            let summaryText = bookingState.mainServiceName;
+
+            if (bookingState.includeDesign) {
+                total += bookingState.designPrice;
+                summaryText += ' + Diseño';
+            }
+
+            document.getElementById('selectedServicesSummary').textContent = summaryText;
+            document.getElementById('totalPrice').textContent = `$${total.toFixed(2)}`;
+        }
+
+        // Mostrar mensaje de validación
+        function showError(message) {
+            const errorBox = document.getElementById('errorMessage');
+            document.getElementById('errorText').textContent = message;
+            errorBox.classList.remove('hidden');
+            errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // Ocultar mensaje de validación
+        function hideError() {
+            document.getElementById('errorMessage').classList.add('hidden');
+        }
+
+        // Formatear la fecha de YYYY-MM-DD a un formato más amigable DD/MM/YYYY
+        function formatDateDisplay(dateStr) {
+            if (!dateStr) return '';
+            const [year, month, day] = dateStr.split('-');
+            return `${day}/${month}/${year}`;
+        }
+
+        // Validar y abrir WhatsApp con el mensaje prellenado
+        function sendWhatsAppBooking() {
+            const dateVal = document.getElementById('bookingDate').value;
+            const clientName = document.getElementById('clientName').value.trim();
+            const clientNotes = document.getElementById('clientNotes').value.trim();
+
+            // Validaciones
+            if (!dateVal) {
+                showError('Por favor, selecciona una fecha para tu cita.');
+                return;
+            }
+            if (!bookingState.selectedTime) {
+                showError('Por favor, elige una hora disponible.');
+                return;
+            }
+            if (!clientName) {
+                showError('Por favor, ingresa tu nombre para agendar la cita.');
+                document.getElementById('clientName').focus();
+                return;
+            }
+
+            hideError();
+
+            // Calcular servicios y total final
+            let servicesText = bookingState.mainServiceName;
+            let total = bookingState.mainServicePrice;
+
+            if (bookingState.includeDesign) {
+                servicesText += ' + Diseño en el cabello';
+                total += bookingState.designPrice;
+            }
+
+            // Construir el mensaje formateado para WhatsApp
+            let message = `¡Hola *LEVEL BARBER*! 💈 Quiero agendar una cita:\n\n`;
+            message += `👤 *Nombre:* ${clientName}\n`;
+            message += `💈 *Barbero:* ${bookingState.selectedBarber}\n`;
+            message += `✂️ *Servicio:* ${servicesText}\n`;
+            message += `💵 *Total estimado:* $${total.toFixed(2)}\n`;
+            message += `📅 *Fecha:* ${formatDateDisplay(dateVal)}\n`;
+            message += `⏰ *Hora:* ${bookingState.selectedTime}\n`;
+
+            if (clientNotes) {
+                message += `📝 *Notas/Estilo:* ${clientNotes}\n`;
+            }
+
+            message += `\n¿Me confirman disponibilidad? ¡Gracias!`;
+
+            const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank');
+        }
+    </script>
+</body>
+</html>
